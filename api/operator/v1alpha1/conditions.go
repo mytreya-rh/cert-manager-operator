@@ -25,6 +25,37 @@ const (
 	//   - Failed
 	//   - Ready: operand successfully deployed and ready
 	Ready string = "Ready"
+
+	// ApproverPolicyIntegrationStaged is the condition type used on TrustManager
+	// to report, purely for observability, whether the CertificateRequestPolicy
+	// (+ its RBAC) that lets trust-manager's own webhook certificate get approved
+	// under approver-policy currently exists on the cluster. Nothing reads this
+	// condition to gate any decision: the resources it describes are created and
+	// deleted unconditionally by the operator's static-resource bootstrap step,
+	// independent of TrustManager's existence or any other CR (see
+	// approver-policy-seamless-design.md §3.3/§4.3).
+	//   Status:
+	//   - True: the CertificateRequestPolicy exists
+	//   - False: the CertificateRequestPolicy does not currently exist
+	//   Reason:
+	//   - Staged
+	//   - NotStaged
+	ApproverPolicyIntegrationStaged string = "ApproverPolicyIntegrationStaged"
+
+	// OrphanedApproverPolicyOperand is the condition type used on CertManager to
+	// flag, purely for observability, the anomalous "limbo" state where the
+	// cert-manager-approver-policy Deployment is running but no ApproverPolicy CR
+	// exists to account for it (e.g. the CR was deleted after activation, since
+	// deletion never tears down the operand — see approver-policy-seamless-design.md
+	// §7). This condition never influences AutoApproverDisabled: fail-safe behavior
+	// (auto-approval kept disabled) is maintained regardless of its value.
+	//   Status:
+	//   - True: Deployment exists but ApproverPolicy CR does not
+	//   - False: no such orphan detected
+	//   Reason:
+	//   - Orphaned
+	//   - NotOrphaned
+	OrphanedApproverPolicyOperand string = "OrphanedApproverPolicyOperand"
 )
 
 const (
@@ -33,6 +64,42 @@ const (
 	ReasonReady string = "Ready"
 
 	ReasonInProgress string = "Progressing"
+
+	// ReasonStaged is used with ApproverPolicyIntegrationStaged when the
+	// CertificateRequestPolicy currently exists.
+	ReasonStaged string = "Staged"
+
+	// ReasonNotStaged is used with ApproverPolicyIntegrationStaged when the
+	// CertificateRequestPolicy does not currently exist.
+	ReasonNotStaged string = "NotStaged"
+
+	// ReasonOrphaned is used with OrphanedApproverPolicyOperand when the
+	// cert-manager-approver-policy Deployment exists without a corresponding
+	// ApproverPolicy CR.
+	ReasonOrphaned string = "Orphaned"
+
+	// ReasonNotOrphaned is used with OrphanedApproverPolicyOperand when no such
+	// orphan is detected.
+	ReasonNotOrphaned string = "NotOrphaned"
+
+	// ReasonDisabledBySpec is used with AutoApproverDisabled when
+	// spec.disableAutoApproval == "true" on the CertManager CR.
+	ReasonDisabledBySpec string = "DisabledBySpec"
+
+	// ReasonApproverPolicyRequested is used with AutoApproverDisabled when the
+	// ApproverPolicy CR exists but its operand Deployment is not yet active.
+	ReasonApproverPolicyRequested string = "ApproverPolicyRequested"
+
+	// ReasonApproverPolicyDeploymentActive is used with AutoApproverDisabled when
+	// the cert-manager-approver-policy Deployment is active (regardless of
+	// whether the ApproverPolicy CR currently exists — see
+	// OrphanedApproverPolicyOperand for that distinction).
+	ReasonApproverPolicyDeploymentActive string = "ApproverPolicyDeploymentActive"
+
+	// ReasonAutoApprovalEnabled is used with AutoApproverDisabled (status False)
+	// when none of the above conditions apply and cert-manager's built-in
+	// auto-approver is active.
+	ReasonAutoApprovalEnabled string = "AutoApprovalEnabled"
 )
 
 func (c *ConditionalStatus) GetCondition(t string) *metav1.Condition {

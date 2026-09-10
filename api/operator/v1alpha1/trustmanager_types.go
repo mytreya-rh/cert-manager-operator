@@ -124,6 +124,21 @@ type TrustManagerConfig struct {
 	// +optional
 	DefaultCAPackage DefaultCAPackageConfig `json:"defaultCAPackage,omitempty"`
 
+	// approverPolicy configures whether the operator pre-stages the
+	// CertificateRequestPolicy (and its RBAC) that lets trust-manager's own
+	// webhook serving certificate be approved by approver-policy, once
+	// approver-policy is active on the cluster. This is unrelated to whether
+	// trust-manager itself is currently deployed: the operator applies (or
+	// removes) these resources unconditionally, independent of this
+	// TrustManager CR's existence, so that the resources are already in place
+	// before any CertificateRequest for the webhook certificate is made,
+	// closing a race that would otherwise let a broad deny-all
+	// CertificateRequestPolicy win and delay issuance by up to cert-manager's
+	// default ~1 hour backoff. See approver-policy-seamless-design.md §3.3/§4.3.
+	// +kubebuilder:validation:Optional
+	// +optional
+	ApproverPolicy ApproverPolicyWebhookConfig `json:"approverPolicy,omitempty"`
+
 	// resources defines the compute resource requirements for the trust-manager pod.
 	// ref: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 	// +kubebuilder:validation:Optional
@@ -181,6 +196,37 @@ type SecretTargetsConfig struct {
 	// +optional
 	AuthorizedSecrets []string `json:"authorizedSecrets,omitempty"`
 }
+
+// ApproverPolicyWebhookConfig configures whether the operator pre-stages the
+// CertificateRequestPolicy (and its RBAC) that covers trust-manager's own
+// webhook serving certificate under approver-policy.
+type ApproverPolicyWebhookConfig struct {
+	// enabled controls whether the operator's static-resource bootstrap step
+	// creates (or, if "Disabled", removes) the CertificateRequestPolicy +
+	// ClusterRole + ClusterRoleBinding triplet covering trust-manager's webhook
+	// certificate. This is read-only from this controller's perspective: the
+	// triplet is created and deleted entirely by the operator's bootstrap step,
+	// not by the trustmanager controller itself, so flipping this field never
+	// races with trust-manager's own Deployment reconciliation.
+	// +kubebuilder:default:="Enabled"
+	// +kubebuilder:validation:Enum:=Enabled;Disabled
+	// +kubebuilder:validation:Optional
+	// +optional
+	Enabled ApproverPolicyWebhookPolicy `json:"enabled,omitempty"`
+}
+
+// ApproverPolicyWebhookPolicy defines the policy for pre-staging the
+// trust-manager webhook's approver-policy integration resources.
+type ApproverPolicyWebhookPolicy string
+
+const (
+	// ApproverPolicyWebhookEnabled means the operator ensures the
+	// CertificateRequestPolicy + RBAC triplet is present.
+	ApproverPolicyWebhookEnabled ApproverPolicyWebhookPolicy = "Enabled"
+	// ApproverPolicyWebhookDisabled means the operator ensures the
+	// CertificateRequestPolicy + RBAC triplet is absent.
+	ApproverPolicyWebhookDisabled ApproverPolicyWebhookPolicy = "Disabled"
+)
 
 // DefaultCAPackageConfig configures the default CA package feature for trust-manager.
 type DefaultCAPackageConfig struct {
@@ -268,4 +314,8 @@ type TrustManagerStatus struct {
 	// filterExpiredCertificatesPolicy indicates the current policy for filtering expired certificates.
 	// +kubebuilder:validation:Enum:=Enabled;Disabled
 	FilterExpiredCertificatesPolicy FilterExpiredCertificatesPolicy `json:"filterExpiredCertificatesPolicy,omitempty"`
+
+	// approverPolicyWebhookPolicy indicates the current approverPolicy.enabled policy read from spec.
+	// +kubebuilder:validation:Enum:=Enabled;Disabled
+	ApproverPolicyWebhookPolicy ApproverPolicyWebhookPolicy `json:"approverPolicyWebhookPolicy,omitempty"`
 }

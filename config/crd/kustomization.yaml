@@ -12,6 +12,7 @@ resources:
 - bases/operator.openshift.io_istiocsrs.yaml
 - bases/operator.openshift.io_trustmanagers.yaml
 - bases/customresourcedefinition_bundles.trust.cert-manager.io.yml
+- bases/policy.cert-manager.io_certificaterequestpolicies.yaml
 #+kubebuilder:scaffold:crdkustomizeresource
 
 patchesStrategicMerge:

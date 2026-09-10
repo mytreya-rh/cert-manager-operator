@@ -34,6 +34,18 @@ type TrustManagerConfigApplyConfiguration struct {
 	// defaultCAPackage configures the default CA package for trust-manager.
 	// When enabled, the operator will use OpenShift's trusted CA bundle injection mechanism.
 	DefaultCAPackage *DefaultCAPackageConfigApplyConfiguration `json:"defaultCAPackage,omitempty"`
+	// approverPolicy configures whether the operator pre-stages the
+	// CertificateRequestPolicy (and its RBAC) that lets trust-manager's own
+	// webhook serving certificate be approved by approver-policy, once
+	// approver-policy is active on the cluster. This is unrelated to whether
+	// trust-manager itself is currently deployed: the operator applies (or
+	// removes) these resources unconditionally, independent of this
+	// TrustManager CR's existence, so that the resources are already in place
+	// before any CertificateRequest for the webhook certificate is made,
+	// closing a race that would otherwise let a broad deny-all
+	// CertificateRequestPolicy win and delay issuance by up to cert-manager's
+	// default ~1 hour backoff. See approver-policy-seamless-design.md §3.3/§4.3.
+	ApproverPolicy *ApproverPolicyWebhookConfigApplyConfiguration `json:"approverPolicy,omitempty"`
 	// resources defines the compute resource requirements for the trust-manager pod.
 	// ref: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 	Resources *v1.ResourceRequirements `json:"resources,omitempty"`
@@ -99,6 +111,14 @@ func (b *TrustManagerConfigApplyConfiguration) WithFilterExpiredCertificates(val
 // If called multiple times, the DefaultCAPackage field is set to the value of the last call.
 func (b *TrustManagerConfigApplyConfiguration) WithDefaultCAPackage(value *DefaultCAPackageConfigApplyConfiguration) *TrustManagerConfigApplyConfiguration {
 	b.DefaultCAPackage = value
+	return b
+}
+
+// WithApproverPolicy sets the ApproverPolicy field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the ApproverPolicy field is set to the value of the last call.
+func (b *TrustManagerConfigApplyConfiguration) WithApproverPolicy(value *ApproverPolicyWebhookConfigApplyConfiguration) *TrustManagerConfigApplyConfiguration {
+	b.ApproverPolicy = value
 	return b
 }
 

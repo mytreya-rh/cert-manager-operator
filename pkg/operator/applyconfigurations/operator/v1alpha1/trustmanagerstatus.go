@@ -24,6 +24,8 @@ type TrustManagerStatusApplyConfiguration struct {
 	DefaultCAPackagePolicy *operatorv1alpha1.DefaultCAPackagePolicy `json:"defaultCAPackagePolicy,omitempty"`
 	// filterExpiredCertificatesPolicy indicates the current policy for filtering expired certificates.
 	FilterExpiredCertificatesPolicy *operatorv1alpha1.FilterExpiredCertificatesPolicy `json:"filterExpiredCertificatesPolicy,omitempty"`
+	// approverPolicyWebhookPolicy indicates the current approverPolicy.enabled policy read from spec.
+	ApproverPolicyWebhookPolicy *operatorv1alpha1.ApproverPolicyWebhookPolicy `json:"approverPolicyWebhookPolicy,omitempty"`
 }
 
 // TrustManagerStatusApplyConfiguration constructs a declarative configuration of the TrustManagerStatus type for use with
@@ -82,5 +84,13 @@ func (b *TrustManagerStatusApplyConfiguration) WithDefaultCAPackagePolicy(value 
 // If called multiple times, the FilterExpiredCertificatesPolicy field is set to the value of the last call.
 func (b *TrustManagerStatusApplyConfiguration) WithFilterExpiredCertificatesPolicy(value operatorv1alpha1.FilterExpiredCertificatesPolicy) *TrustManagerStatusApplyConfiguration {
 	b.FilterExpiredCertificatesPolicy = &value
+	return b
+}
+
+// WithApproverPolicyWebhookPolicy sets the ApproverPolicyWebhookPolicy field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the ApproverPolicyWebhookPolicy field is set to the value of the last call.
+func (b *TrustManagerStatusApplyConfiguration) WithApproverPolicyWebhookPolicy(value operatorv1alpha1.ApproverPolicyWebhookPolicy) *TrustManagerStatusApplyConfiguration {
+	b.ApproverPolicyWebhookPolicy = &value
 	return b
 }

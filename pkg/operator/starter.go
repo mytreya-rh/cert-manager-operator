@@ -6,6 +6,7 @@ import (
 	"time"
 
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/klog/v2"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -59,6 +60,11 @@ func RunOperator(ctx context.Context, cc *controllercmd.ControllerContext) error
 	}
 
 	apiExtensionsClient, err := apiextensionsclient.NewForConfig(cc.KubeConfig)
+	if err != nil {
+		return err
+	}
+
+	dynamicClient, err := dynamic.NewForConfig(cc.KubeConfig)
 	if err != nil {
 		return err
 	}
@@ -137,6 +143,24 @@ func RunOperator(ctx context.Context, cc *controllercmd.ControllerContext) error
 	)
 
 	controllersToStart = append(controllersToStart, defaultCertManagerController)
+
+	// Static-resource bootstrap (approver-policy-seamless-design.md §3.3): applies
+	// (or removes) the CertificateRequestPolicy + ClusterRole + ClusterRoleBinding
+	// triplet that lets trust-manager's own webhook certificate be approved by
+	// approver-policy, unconditionally and independent of any feature gate, any
+	// per-CR controller, and whether trust-manager/approver-policy are deployed at
+	// all. Registered before the informer factories below start so its event
+	// handler doesn't miss the initial TrustManager/cluster list event.
+	staticResourceBootstrap := NewStaticResourceBootstrap(
+		kubeClient,
+		dynamicClient,
+		certManagerOperatorClient,
+		cc.EventRecorder,
+	)
+	trustManagerInformer := certManagerInformers.Operator().V1alpha1().TrustManagers().Informer()
+	if err := staticResourceBootstrap.Run(ctx, trustManagerInformer, resyncInterval); err != nil {
+		return fmt.Errorf("failed to start static-resource bootstrap: %w", err)
+	}
 
 	for _, informer := range []interface{ Start(<-chan struct{}) }{
 		certManagerInformers,

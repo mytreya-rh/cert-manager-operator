@@ -1,5 +1,8 @@
 // Code generated for package assets by go-bindata DO NOT EDIT. (@generated)
 // sources:
+// bindata/base/certificaterequestpolicy_trust-manager-policy.yml
+// bindata/base/clusterrole_trust-manager-policy.yml
+// bindata/base/clusterrolebinding_trust-manager-policy.yml
 // bindata/cert-manager-deployment/cainjector/cert-manager-cainjector-cr.yaml
 // bindata/cert-manager-deployment/cainjector/cert-manager-cainjector-crb.yaml
 // bindata/cert-manager-deployment/cainjector/cert-manager-cainjector-deployment.yaml
@@ -131,6 +134,124 @@ func (fi bindataFileInfo) IsDir() bool {
 // Sys return file is sys mode
 func (fi bindataFileInfo) Sys() interface{} {
 	return nil
+}
+
+var _baseCertificaterequestpolicy_trustManagerPolicyYml = []byte(`---
+kind: CertificateRequestPolicy
+apiVersion: policy.cert-manager.io/v1alpha1
+metadata:
+  labels:
+    app.kubernetes.io/name: trust-manager-policy
+    app.kubernetes.io/managed-by: cert-manager-operator
+    app.kubernetes.io/part-of: cert-manager-operator
+  name: trust-manager-policy
+spec:
+  allowed:
+    commonName:
+      value: "trust-manager.cert-manager.svc"
+      required: true
+    dnsNames:
+      values: ["trust-manager.cert-manager.svc"]
+      required: true
+  selector:
+    issuerRef:
+      name: trust-manager
+      kind: Issuer
+      group: cert-manager.io
+    # namespace hardens the upstream trust-manager Helm chart's policy, which
+    # ships without a namespace selector: without this, the policy matches any
+    # CertificateRequest cluster-wide whose issuerRef happens to align with
+    # trust-manager's own Issuer name/kind/group, letting a tenant in another
+    # namespace request (and get approved) a certificate impersonating
+    # trust-manager's own identity strings. Restricting to the cert-manager
+    # operand namespace closes that gap. The value below is a placeholder
+    # overwritten in Go by staticresources.go with operatorclient.TargetNamespace
+    # so it always tracks the operator's actual target namespace.
+    namespace:
+      matchNames: ["cert-manager"]
+`)
+
+func baseCertificaterequestpolicy_trustManagerPolicyYmlBytes() ([]byte, error) {
+	return _baseCertificaterequestpolicy_trustManagerPolicyYml, nil
+}
+
+func baseCertificaterequestpolicy_trustManagerPolicyYml() (*asset, error) {
+	bytes, err := baseCertificaterequestpolicy_trustManagerPolicyYmlBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	info := bindataFileInfo{name: "base/certificaterequestpolicy_trust-manager-policy.yml", size: 0, mode: os.FileMode(0), modTime: time.Unix(0, 0)}
+	a := &asset{bytes: bytes, info: info}
+	return a, nil
+}
+
+var _baseClusterrole_trustManagerPolicyYml = []byte(`---
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  labels:
+    app.kubernetes.io/name: trust-manager-policy
+    app.kubernetes.io/managed-by: cert-manager-operator
+    app.kubernetes.io/part-of: cert-manager-operator
+  name: trust-manager-policy-role
+rules:
+  - apiGroups: ["policy.cert-manager.io"]
+    resources: ["certificaterequestpolicies"]
+    verbs: ["use"]
+    resourceNames: ["trust-manager-policy"]
+`)
+
+func baseClusterrole_trustManagerPolicyYmlBytes() ([]byte, error) {
+	return _baseClusterrole_trustManagerPolicyYml, nil
+}
+
+func baseClusterrole_trustManagerPolicyYml() (*asset, error) {
+	bytes, err := baseClusterrole_trustManagerPolicyYmlBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	info := bindataFileInfo{name: "base/clusterrole_trust-manager-policy.yml", size: 0, mode: os.FileMode(0), modTime: time.Unix(0, 0)}
+	a := &asset{bytes: bytes, info: info}
+	return a, nil
+}
+
+var _baseClusterrolebinding_trustManagerPolicyYml = []byte(`---
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  labels:
+    app.kubernetes.io/name: trust-manager-policy
+    app.kubernetes.io/managed-by: cert-manager-operator
+    app.kubernetes.io/part-of: cert-manager-operator
+  name: trust-manager-policy-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: trust-manager-policy-role
+subjects:
+  # cert-manager's own controller ServiceAccount is the identity that actually
+  # submits the CertificateRequest on behalf of trust-manager's Issuer/Certificate,
+  # so it (not trust-manager's own ServiceAccount) needs the "use" verb.
+  - kind: ServiceAccount
+    name: cert-manager
+    namespace: cert-manager
+`)
+
+func baseClusterrolebinding_trustManagerPolicyYmlBytes() ([]byte, error) {
+	return _baseClusterrolebinding_trustManagerPolicyYml, nil
+}
+
+func baseClusterrolebinding_trustManagerPolicyYml() (*asset, error) {
+	bytes, err := baseClusterrolebinding_trustManagerPolicyYmlBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	info := bindataFileInfo{name: "base/clusterrolebinding_trust-manager-policy.yml", size: 0, mode: os.FileMode(0), modTime: time.Unix(0, 0)}
+	a := &asset{bytes: bytes, info: info}
+	return a, nil
 }
 
 var _certManagerDeploymentCainjectorCertManagerCainjectorCrYaml = []byte(`apiVersion: rbac.authorization.k8s.io/v1
@@ -4065,6 +4186,9 @@ func AssetNames() []string {
 
 // _bindata is a table, holding each asset generator, mapped to its name.
 var _bindata = map[string]func() (*asset, error){
+	"base/certificaterequestpolicy_trust-manager-policy.yml":                                           baseCertificaterequestpolicy_trustManagerPolicyYml,
+	"base/clusterrole_trust-manager-policy.yml":                                                        baseClusterrole_trustManagerPolicyYml,
+	"base/clusterrolebinding_trust-manager-policy.yml":                                                 baseClusterrolebinding_trustManagerPolicyYml,
 	"cert-manager-deployment/cainjector/cert-manager-cainjector-cr.yaml":                               certManagerDeploymentCainjectorCertManagerCainjectorCrYaml,
 	"cert-manager-deployment/cainjector/cert-manager-cainjector-crb.yaml":                              certManagerDeploymentCainjectorCertManagerCainjectorCrbYaml,
 	"cert-manager-deployment/cainjector/cert-manager-cainjector-deployment.yaml":                       certManagerDeploymentCainjectorCertManagerCainjectorDeploymentYaml,
@@ -4190,6 +4314,11 @@ type bintree struct {
 }
 
 var _bintree = &bintree{nil, map[string]*bintree{
+	"base": {nil, map[string]*bintree{
+		"certificaterequestpolicy_trust-manager-policy.yml": {baseCertificaterequestpolicy_trustManagerPolicyYml, map[string]*bintree{}},
+		"clusterrole_trust-manager-policy.yml":              {baseClusterrole_trustManagerPolicyYml, map[string]*bintree{}},
+		"clusterrolebinding_trust-manager-policy.yml":       {baseClusterrolebinding_trustManagerPolicyYml, map[string]*bintree{}},
+	}},
 	"cert-manager-deployment": {nil, map[string]*bintree{
 		"cainjector": {nil, map[string]*bintree{
 			"cert-manager-cainjector-cr.yaml":                  {certManagerDeploymentCainjectorCertManagerCainjectorCrYaml, map[string]*bintree{}},

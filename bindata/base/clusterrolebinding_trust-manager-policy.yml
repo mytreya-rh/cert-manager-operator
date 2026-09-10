@@ -1,0 +1,20 @@
+---
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  labels:
+    app.kubernetes.io/name: trust-manager-policy
+    app.kubernetes.io/managed-by: cert-manager-operator
+    app.kubernetes.io/part-of: cert-manager-operator
+  name: trust-manager-policy-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: trust-manager-policy-role
+subjects:
+  # cert-manager's own controller ServiceAccount is the identity that actually
+  # submits the CertificateRequest on behalf of trust-manager's Issuer/Certificate,
+  # so it (not trust-manager's own ServiceAccount) needs the "use" verb.
+  - kind: ServiceAccount
+    name: cert-manager
+    namespace: cert-manager

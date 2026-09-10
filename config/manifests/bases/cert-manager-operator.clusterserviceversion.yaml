@@ -125,6 +125,16 @@ spec:
       kind: CertManager
       name: certmanagers.operator.openshift.io
       version: v1alpha1
+    - description: |-
+        CertificateRequestPolicy is an object for describing a "policy profile" that
+        makes decisions on whether applicable CertificateRequests should be approved
+        or denied. Vendored from upstream approver-policy so the operator can
+        pre-stage the policy covering trust-manager's own webhook certificate before
+        approver-policy itself is active on the cluster.
+      displayName: CertificateRequestPolicy
+      kind: CertificateRequestPolicy
+      name: certificaterequestpolicies.policy.cert-manager.io
+      version: v1alpha1
   description: |
     The cert-manager Operator for Red Hat OpenShift provides seamless support for [cert-manager v1.20.3](https://github.com/cert-manager/cert-manager/tree/v1.20.3), which automates certificate management.
     For more information, see the [cert-manager Operator for Red Hat OpenShift documentation](https://docs.openshift.com/container-platform/latest/security/cert_manager_operator/index.html).

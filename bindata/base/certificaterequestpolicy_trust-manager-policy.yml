@@ -1,0 +1,33 @@
+---
+kind: CertificateRequestPolicy
+apiVersion: policy.cert-manager.io/v1alpha1
+metadata:
+  labels:
+    app.kubernetes.io/name: trust-manager-policy
+    app.kubernetes.io/managed-by: cert-manager-operator
+    app.kubernetes.io/part-of: cert-manager-operator
+  name: trust-manager-policy
+spec:
+  allowed:
+    commonName:
+      value: "trust-manager.cert-manager.svc"
+      required: true
+    dnsNames:
+      values: ["trust-manager.cert-manager.svc"]
+      required: true
+  selector:
+    issuerRef:
+      name: trust-manager
+      kind: Issuer
+      group: cert-manager.io
+    # namespace hardens the upstream trust-manager Helm chart's policy, which
+    # ships without a namespace selector: without this, the policy matches any
+    # CertificateRequest cluster-wide whose issuerRef happens to align with
+    # trust-manager's own Issuer name/kind/group, letting a tenant in another
+    # namespace request (and get approved) a certificate impersonating
+    # trust-manager's own identity strings. Restricting to the cert-manager
+    # operand namespace closes that gap. The value below is a placeholder
+    # overwritten in Go by staticresources.go with operatorclient.TargetNamespace
+    # so it always tracks the operator's actual target namespace.
+    namespace:
+      matchNames: ["cert-manager"]

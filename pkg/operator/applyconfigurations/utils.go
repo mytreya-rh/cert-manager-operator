@@ -16,6 +16,8 @@ import (
 func ForKind(kind schema.GroupVersionKind) interface{} {
 	switch kind {
 	// Group=operator.openshift.io, Version=v1alpha1
+	case v1alpha1.SchemeGroupVersion.WithKind("ApproverPolicyWebhookConfig"):
+		return &operatorv1alpha1.ApproverPolicyWebhookConfigApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("CertManager"):
 		return &operatorv1alpha1.CertManagerApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("CertManagerConfig"):
