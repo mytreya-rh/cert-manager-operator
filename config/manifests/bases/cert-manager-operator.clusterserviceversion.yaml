@@ -120,11 +120,6 @@ spec:
       kind: TrustManager
       name: trustmanagers.operator.openshift.io
       version: v1alpha1
-    - description: CertManager is the Schema for the certmanagers API
-      displayName: CertManager
-      kind: CertManager
-      name: certmanagers.operator.openshift.io
-      version: v1alpha1
     - description: |-
         CertificateRequestPolicy is an object for describing a "policy profile" that
         makes decisions on whether applicable CertificateRequests should be approved
@@ -134,6 +129,11 @@ spec:
       displayName: CertificateRequestPolicy
       kind: CertificateRequestPolicy
       name: certificaterequestpolicies.policy.cert-manager.io
+      version: v1alpha1
+    - description: CertManager is the Schema for the certmanagers API
+      displayName: CertManager
+      kind: CertManager
+      name: certmanagers.operator.openshift.io
       version: v1alpha1
   description: |
     The cert-manager Operator for Red Hat OpenShift provides seamless support for [cert-manager v1.20.3](https://github.com/cert-manager/cert-manager/tree/v1.20.3), which automates certificate management.
