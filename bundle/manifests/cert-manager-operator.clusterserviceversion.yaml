@@ -322,6 +322,16 @@ spec:
       name: bundles.trust.cert-manager.io
       version: v1alpha1
     - description: |-
+        CertificateRequestPolicy is an object for describing a "policy profile" that
+        makes decisions on whether applicable CertificateRequests should be approved
+        or denied. Vendored from upstream approver-policy so the operator can
+        pre-stage the policy covering trust-manager's own webhook certificate before
+        approver-policy itself is active on the cluster.
+      displayName: CertificateRequestPolicy
+      kind: CertificateRequestPolicy
+      name: certificaterequestpolicies.policy.cert-manager.io
+      version: v1alpha1
+    - description: |-
         A CertificateRequest is used to request a signed certificate from one of the
         configured issuers.
 
@@ -680,6 +690,25 @@ spec:
           - patch
           - update
           - watch
+        - apiGroups:
+          - policy.cert-manager.io
+          resources:
+          - certificaterequestpolicies
+          verbs:
+          - create
+          - delete
+          - get
+          - list
+          - update
+          - watch
+        - apiGroups:
+          - policy.cert-manager.io
+          resourceNames:
+          - trust-manager-policy
+          resources:
+          - certificaterequestpolicies
+          verbs:
+          - use
         - apiGroups:
           - rbac.authorization.k8s.io
           resources:
