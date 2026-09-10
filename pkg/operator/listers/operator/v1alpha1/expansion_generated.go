@@ -2,6 +2,10 @@
 
 package v1alpha1
 
+// ApproverPolicyListerExpansion allows custom methods to be added to
+// ApproverPolicyLister.
+type ApproverPolicyListerExpansion interface{}
+
 // CertManagerListerExpansion allows custom methods to be added to
 // CertManagerLister.
 type CertManagerListerExpansion interface{}

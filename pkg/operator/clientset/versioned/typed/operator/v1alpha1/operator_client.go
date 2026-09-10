@@ -12,6 +12,7 @@ import (
 
 type OperatorV1alpha1Interface interface {
 	RESTClient() rest.Interface
+	ApproverPoliciesGetter
 	CertManagersGetter
 	IstioCSRsGetter
 	TrustManagersGetter
@@ -20,6 +21,10 @@ type OperatorV1alpha1Interface interface {
 // OperatorV1alpha1Client is used to interact with features provided by the operator.openshift.io group.
 type OperatorV1alpha1Client struct {
 	restClient rest.Interface
+}
+
+func (c *OperatorV1alpha1Client) ApproverPolicies() ApproverPolicyInterface {
+	return newApproverPolicies(c)
 }
 
 func (c *OperatorV1alpha1Client) CertManagers() CertManagerInterface {

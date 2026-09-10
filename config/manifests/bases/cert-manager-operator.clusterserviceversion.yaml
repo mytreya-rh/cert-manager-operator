@@ -121,6 +121,16 @@ spec:
       name: trustmanagers.operator.openshift.io
       version: v1alpha1
     - description: |-
+        ApproverPolicy describes the configuration and information about the managed
+        cert-manager-approver-policy deployment (vendored from upstream
+        cert-manager/approver-policy). The name must be 'cluster' to make ApproverPolicy
+        a singleton, allowing only one instance per cluster. Deleting this CR never
+        tears down the operand it created, matching TrustManager/IstioCSR.
+      displayName: ApproverPolicy
+      kind: ApproverPolicy
+      name: approverpolicies.operator.openshift.io
+      version: v1alpha1
+    - description: |-
         CertificateRequestPolicy is an object for describing a "policy profile" that
         makes decisions on whether applicable CertificateRequests should be approved
         or denied. Vendored from upstream approver-policy so the operator can

@@ -2,6 +2,8 @@
 
 package v1alpha1
 
+type ApproverPolicyExpansion interface{}
+
 type CertManagerExpansion interface{}
 
 type IstioCSRExpansion interface{}
