@@ -272,6 +272,25 @@ rules:
   - update
   - watch
 - apiGroups:
+  - policy.cert-manager.io
+  resources:
+  - certificaterequestpolicies
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - update
+  - watch
+- apiGroups:
+  - policy.cert-manager.io
+  resourceNames:
+  - trust-manager-policy
+  resources:
+  - certificaterequestpolicies
+  verbs:
+  - use
+- apiGroups:
   - rbac.authorization.k8s.io
   resources:
   - clusterrolebindings

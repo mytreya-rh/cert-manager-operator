@@ -26,6 +26,21 @@ import (
 	"github.com/openshift/cert-manager-operator/pkg/operator/operatorclient"
 )
 
+// RBAC for the static-resource bootstrap itself.
+//
+// The "use" rule with an explicit resourceName is required, not just
+// convenient: Kubernetes' RBAC escalation check refuses to let this
+// ServiceAccount create/update a ClusterRole that grants a permission this
+// ServiceAccount does not itself already hold (see
+// k8s.io/kubernetes/plugin/pkg/admission/rbac/rbacregistry -- "attempting to
+// grant RBAC permissions not currently held"). Discovered live: without this
+// rule, applyTriplet's own ClusterRole apply is rejected outright and the
+// operator's whole startup sequence fails (staticresources.Run returns an
+// error from RunOperator, since the initial Sync is synchronous by design).
+//
+// +kubebuilder:rbac:groups=policy.cert-manager.io,resources=certificaterequestpolicies,verbs=get;list;watch;create;update;delete
+// +kubebuilder:rbac:groups=policy.cert-manager.io,resources=certificaterequestpolicies,verbs=use,resourceNames=trust-manager-policy
+
 // Asset names for the bindata/base/ directory: resources applied unconditionally
 // by the operator itself, independent of any CR's existence. See
 // approver-policy-seamless-design.md §3.3 / approver-policy-implementation-plan.md §1.4.0b.
