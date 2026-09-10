@@ -26,6 +26,7 @@ type CertManagerControllerSet struct {
 	certManagerNetworkPolicyStaticResourcesController factory.Controller
 	certManagerNetworkPolicyUserDefinedController     factory.Controller
 	consoleResourcesController                        factory.Controller
+	autoApproverController                            factory.Controller
 }
 
 func NewCertManagerControllerSet(
@@ -44,7 +45,7 @@ func NewCertManagerControllerSet(
 	cloudCredentialsSecretName string,
 ) *CertManagerControllerSet {
 	set := &CertManagerControllerSet{
-		certManagerControllerStaticResourcesController:    NewCertManagerControllerStaticResourcesController(operatorClient, kubeClientContainer, kubeInformersForNamespaces, eventRecorder),
+		certManagerControllerStaticResourcesController:    NewCertManagerControllerStaticResourcesController(operatorClient, kubeClientContainer, kubeInformersForNamespaces, certManagerOperatorInformers, eventRecorder),
 		certManagerControllerDeploymentController:         NewCertManagerControllerDeploymentController(operatorClient, certManagerOperatorInformers, infraInformers, kubeClient, kubeInformersForTargetNamespace, eventRecorder, targetVersion, versionRecorder, trustedCAConfigmapName, cloudCredentialsSecretName),
 		certManagerWebhookStaticResourcesController:       NewCertManagerWebhookStaticResourcesController(operatorClient, kubeClientContainer, kubeInformersForNamespaces, eventRecorder),
 		certManagerWebhookDeploymentController:            NewCertManagerWebhookDeploymentController(operatorClient, certManagerOperatorInformers, infraInformers, kubeClient, kubeInformersForTargetNamespace, eventRecorder, targetVersion, versionRecorder, trustedCAConfigmapName, cloudCredentialsSecretName),
@@ -52,6 +53,7 @@ func NewCertManagerControllerSet(
 		certManagerCAInjectorDeploymentController:         NewCertManagerCAInjectorDeploymentController(operatorClient, certManagerOperatorInformers, infraInformers, kubeClient, kubeInformersForTargetNamespace, eventRecorder, targetVersion, versionRecorder, trustedCAConfigmapName, cloudCredentialsSecretName),
 		certManagerNetworkPolicyStaticResourcesController: NewCertManagerNetworkPolicyStaticResourcesController(operatorClient, kubeClientContainer, kubeInformersForNamespaces, certManagerOperatorInformers, eventRecorder),
 		certManagerNetworkPolicyUserDefinedController:     NewCertManagerNetworkPolicyUserDefinedController(operatorClient, certManagerOperatorInformers, kubeClient, kubeInformersForNamespaces, eventRecorder),
+		autoApproverController:                            NewAutoApproverController(operatorClient, certManagerOperatorInformers, kubeInformersForTargetNamespace, eventRecorder),
 	}
 	if consoleClient != nil {
 		set.consoleResourcesController = NewConsoleResourcesController(operatorClient, consoleClient, eventRecorder)
@@ -69,6 +71,7 @@ func (c *CertManagerControllerSet) ToArray() []factory.Controller {
 		c.certManagerCAInjectorDeploymentController,
 		c.certManagerNetworkPolicyStaticResourcesController,
 		c.certManagerNetworkPolicyUserDefinedController,
+		c.autoApproverController,
 	}
 	if c.consoleResourcesController != nil {
 		controllers = append(controllers, c.consoleResourcesController)

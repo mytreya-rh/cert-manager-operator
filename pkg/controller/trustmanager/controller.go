@@ -60,6 +60,12 @@ type Reconciler struct {
 // +kubebuilder:rbac:groups=trust.cert-manager.io,resources=bundles/finalizers,verbs=update
 // +kubebuilder:rbac:groups=trust.cert-manager.io,resources=bundles/status,verbs=patch
 
+// Read-only: this package's ApproverPolicyIntegrationStaged reflection
+// (approverpolicy_integration.go) only ever reads whether the CertificateRequestPolicy
+// triplet exists; it never creates, updates, or deletes it. That triplet is owned,
+// in both directions, by pkg/operator.StaticResourceBootstrap.
+// +kubebuilder:rbac:groups=policy.cert-manager.io,resources=certificaterequestpolicies,verbs=get;list;watch
+
 // New returns a new Reconciler instance.
 func New(mgr ctrl.Manager) (*Reconciler, error) {
 	c, err := common.NewClient(mgr)

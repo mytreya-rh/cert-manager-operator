@@ -41,6 +41,14 @@ type CertManagerReconciler struct {
 //+kubebuilder:rbac:groups=operator.openshift.io,resources=certmanagers/status,verbs=get;update;patch
 //+kubebuilder:rbac:groups=operator.openshift.io,resources=certmanagers/finalizers,verbs=update
 
+// Read-only: this package's AutoApproverController (autoapprover.go) and the
+// conditional cert-manager-controller-approve RBAC removal
+// (cert_manager_controller_deployment.go) both only ever read ApproverPolicy/cluster
+// to decide whether cert-manager's built-in auto-approver should stay disabled --
+// see approver-policy-implementation-plan.md §1.4.1. This package never creates,
+// updates, or deletes ApproverPolicy; that CR is owned by the approverpolicy package.
+//+kubebuilder:rbac:groups=operator.openshift.io,resources=approverpolicies,verbs=get;list;watch
+
 // TODO clusterpermissions carried over as is, need to be reduced
 //+kubebuilder:rbac:groups="",resources=pods;secrets,verbs=get;list;watch;create;update;patch;delete
 //+kubebuilder:rbac:groups="",resources=events;services;namespaces;serviceaccounts;configmaps,verbs=get;list;watch;create;update;patch;delete

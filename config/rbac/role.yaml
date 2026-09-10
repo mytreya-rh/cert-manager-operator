@@ -233,6 +233,14 @@ rules:
 - apiGroups:
   - operator.openshift.io
   resources:
+  - approverpolicies
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - operator.openshift.io
+  resources:
   - certmanagers
   verbs:
   - create

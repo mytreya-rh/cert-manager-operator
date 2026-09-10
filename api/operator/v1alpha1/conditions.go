@@ -56,6 +56,28 @@ const (
 	//   - Orphaned
 	//   - NotOrphaned
 	OrphanedApproverPolicyOperand string = "OrphanedApproverPolicyOperand"
+
+	// AutoApproverDisabled is the condition type used on CertManager to report
+	// whether cert-manager's own built-in CertificateRequest auto-approver has been
+	// disabled -- the signal ApproverPolicy's own controller waits on before ever
+	// deploying the approver-policy operand (see
+	// approver-policy-seamless-design.md §3/§3.1/§4.2). True via an OR of three
+	// independent branches (spec.disableAutoApproval=="true", an ApproverPolicy/cluster
+	// CR existing, or the cert-manager-approver-policy Deployment already existing) --
+	// see the Reason values below for which branch is currently active. This is an
+	// OpenShift-style operator condition on CertManager.status.conditions
+	// ([]operatorv1.OperatorCondition), not a ConditionalStatus/[]metav1.Condition like
+	// the two above: CertManager is built on library-go's OperatorStatus, not this
+	// package's own ConditionalStatus type.
+	//   Status:
+	//   - True: auto-approval is disabled (by at least one of the three branches)
+	//   - False: none of the three branches apply; built-in approver is active
+	//   Reason:
+	//   - DisabledBySpec
+	//   - ApproverPolicyRequested
+	//   - ApproverPolicyDeploymentActive
+	//   - AutoApprovalEnabled
+	AutoApproverDisabled string = "AutoApproverDisabled"
 )
 
 const (

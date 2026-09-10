@@ -79,6 +79,17 @@ type CertManagerSpecApplyConfiguration struct {
 	//
 	// This field is immutable once DefaultNetworkPolicy is set to "true" for security reasons.
 	NetworkPolicies []NetworkPolicyApplyConfiguration `json:"networkPolicies,omitempty"`
+	// DisableAutoApproval is a separate, manual, advanced-only OR-branch, independent
+	// of the ApproverPolicy-driven activation path (see
+	// approver-policy-seamless-design.md §3.1/§4.2) -- set this directly only to
+	// disable cert-manager's own built-in CertificateRequest auto-approver for a
+	// reason unrelated to this operator's approver-policy operand (e.g. a hand-rolled
+	// external approver). Leave unset/"false" for the normal path: when an
+	// ApproverPolicy/cluster CR is created, this operator disables the built-in
+	// approver automatically without needing this field touched at all -- see
+	// status.conditions[AutoApproverDisabled] for the currently-active reason,
+	// regardless of which of the OR-branches produced it.
+	DisableAutoApproval *string `json:"disableAutoApproval,omitempty"`
 }
 
 // CertManagerSpecApplyConfiguration constructs a declarative configuration of the CertManagerSpec type for use with
@@ -169,5 +180,13 @@ func (b *CertManagerSpecApplyConfiguration) WithNetworkPolicies(values ...*Netwo
 		}
 		b.NetworkPolicies = append(b.NetworkPolicies, *values[i])
 	}
+	return b
+}
+
+// WithDisableAutoApproval sets the DisableAutoApproval field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the DisableAutoApproval field is set to the value of the last call.
+func (b *CertManagerSpecApplyConfiguration) WithDisableAutoApproval(value string) *CertManagerSpecApplyConfiguration {
+	b.DisableAutoApproval = &value
 	return b
 }

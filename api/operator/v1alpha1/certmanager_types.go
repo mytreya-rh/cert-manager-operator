@@ -104,6 +104,22 @@ type CertManagerSpec struct {
 	// +listMapKey=componentName
 	// +optional
 	NetworkPolicies []NetworkPolicy `json:"networkPolicies,omitempty"`
+
+	// DisableAutoApproval is a separate, manual, advanced-only OR-branch, independent
+	// of the ApproverPolicy-driven activation path (see
+	// approver-policy-seamless-design.md §3.1/§4.2) -- set this directly only to
+	// disable cert-manager's own built-in CertificateRequest auto-approver for a
+	// reason unrelated to this operator's approver-policy operand (e.g. a hand-rolled
+	// external approver). Leave unset/"false" for the normal path: when an
+	// ApproverPolicy/cluster CR is created, this operator disables the built-in
+	// approver automatically without needing this field touched at all -- see
+	// status.conditions[AutoApproverDisabled] for the currently-active reason,
+	// regardless of which of the OR-branches produced it.
+	// +kubebuilder:default:="false"
+	// +kubebuilder:validation:Enum:="true";"false"
+	// +kubebuilder:validation:Optional
+	// +optional
+	DisableAutoApproval string `json:"disableAutoApproval,omitempty"`
 }
 
 // DeploymentConfig defines the schema for

@@ -112,6 +112,10 @@ func (r *Reconciler) updateStatusObservedState(trustManager *v1alpha1.TrustManag
 		changed = true
 	}
 
+	if r.reflectApproverPolicyIntegration(r.ctx, trustManager) {
+		changed = true
+	}
+
 	if !changed {
 		return nil
 	}
