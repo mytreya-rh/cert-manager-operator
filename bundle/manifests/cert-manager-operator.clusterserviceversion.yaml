@@ -315,6 +315,16 @@ spec:
   apiservicedefinitions: {}
   customresourcedefinitions:
     owned:
+    - description: |-
+        ApproverPolicy describes the configuration and information about the managed
+        cert-manager-approver-policy deployment (vendored from upstream
+        cert-manager/approver-policy). The name must be 'cluster' to make ApproverPolicy
+        a singleton, allowing only one instance per cluster. Deleting this CR never
+        tears down the operand it created, matching TrustManager/IstioCSR.
+      displayName: ApproverPolicy
+      kind: ApproverPolicy
+      name: approverpolicies.operator.openshift.io
+      version: v1alpha1
     - description: A Bundle is used to distribute trust bundles across a Kubernetes
         cluster.
       displayName: Bundle
@@ -648,6 +658,14 @@ spec:
           - list
           - patch
           - update
+          - watch
+        - apiGroups:
+          - operator.openshift.io
+          resources:
+          - approverpolicies
+          verbs:
+          - get
+          - list
           - watch
         - apiGroups:
           - operator.openshift.io
